@@ -1,0 +1,21 @@
+name: Daily Robotics Agent
+
+on:
+  schedule:
+    - cron: '30 2 * * *' # Runs daily at 8:00 AM IST
+  workflow_dispatch:      # Lets you test it manually anytime
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install google-genai requests
+      - run: python agent.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MY_GMAIL: ${{ secrets.MY_GMAIL }}
