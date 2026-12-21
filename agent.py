@@ -18,12 +18,13 @@ Include:
 """
 
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     contents=prompt,
 )
 
 # 3. Build the Resend API URL cleanly and send the email
-resend_url = urllib.parse.urlunparse(("https", "https://resend.com", "/emails", "", "", ""))
+host = ".".join(["api", "resend", "com"])
+resend_url = urllib.parse.urlunparse(("https", host, "/emails", "", "", ""))
 
 res = requests.post(
     resend_url,
