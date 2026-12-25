@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Robotic Agent HQ — Virtual Office</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #0f172a; color: #f8fafc; display: flex; height: 100vh; overflow: hidden; }
+    #office-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+    canvas { border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); background: #1e293b; }
+    #briefing { width: 360px; background: #111827; border-left: 1px solid #1f2937; padding: 24px; overflow-y: auto; }
+    h2 { font-size: 13px; letter-spacing: 2px; color: #94a3b8; margin-bottom: 20px; }
+    .card { background: #1e293b; border-left: 4px solid #3b82f6; border-radius: 10px; padding: 14px; margin-bottom: 16px; transition: transform 0.2s; }
+    .card:hover { transform: translateX(-4px); }
+    .role { font-size: 11px; font-weight: bold; color: #94a3b8; letter-spacing: 1px; }
+    .title { font-size: 16px; font-weight: 700; margin: 4px 0; color: #fff; }
+    .sub { font-size: 13px; color: #cbd5e1; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; margin-top: 6px; background: #0ea5e933; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div id="office-area">
+    <canvas id="room" width="760" height="540"></canvas>
+  </div>
+
+  <div id="briefing">
+    <h2>BRIEFING</h2>
+    <div id="cards"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("room");
+    const ctx = canvas.getContext("2d");
+
+    const agents = [
+      { id: "atlas", name: "ATLAS · CHIEF", color: "#6366f1", x: 350, y: 260, tx: 350, ty: 260, task: "All systems active", detail: "Daily 8:00 AM IST schedule armed" },
+      { id: "tony",  name: "TONY · ENGINEER", color: "#10b981", x: 260, y: 330, tx: 460, ty: 240, task: "Building today's circuit", detail: "Loading latest project..." },
+      { id: "rover", name: "ROVER · SCOUT", color: "#06b6d4", x: 470, y: 340, tx: 250, ty: 250, task: "Scanning parts & sensors", detail: "ESP32, Arduino, SG90, HC-SR04" },
+      { id: "penny", name: "PENNY · DELIVERY", color: "#f59e0b", x: 210, y: 270, tx: 420, ty: 350, task: "Gmail + Resend Active", detail: "Primary inbox filter ready" }
+    ];
+
+    // Load live project info saved by agent.py if available
+    fetch("status.json?t=" + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        agents[1].task = data.project_title || "Today's Robotics Build Ready";
+        agents[1].detail = "Sent to Gmail at " + (data.updated_at || "8:00 AM IST");
+        renderBriefing();
+      })
+      .catch(() => renderBriefing());
+
+    function renderBriefing() {
+      const container = document.getElementById("cards");
+      container.innerHTML = agents.map(a => `
+        <div class="card" style="border-left-color:${a.color}">
+          <div class="role">${a.name}</div>
+          <div class="title">${a.task}</div>
+          <div class="sub">${a.detail}</div>
+          <span class="badge">● Working</span>
+        </div>
+      `).join("");
+    }
+
+    function drawOffice() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Isometric Floor
+      ctx.fillStyle = "#7c583a";
+      ctx.beginPath();
+      ctx.moveTo(380, 140); ctx.lineTo(680, 290); ctx.lineTo(380, 460); ctx.lineTo(80, 290);
+      ctx.closePath(); ctx.fill();
+
+      // Back Walls
+      ctx.fillStyle = "#334155";
+      ctx.beginPath();
+      ctx.moveTo(80, 290); ctx.lineTo(380, 140); ctx.lineTo(380, 40); ctx.lineTo(80, 190);
+      ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "#475569";
+      ctx.beginPath();
+      ctx.moveTo(380, 140); ctx.lineTo(680, 290); ctx.lineTo(680, 190); ctx.lineTo(380, 40);
+      ctx.closePath(); ctx.fill();
+
+      // Night Window
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(160, 130, 80, 60);
+
+      // Center Rug
+      ctx.fillStyle = "#312e81";
+      ctx.beginPath();
+      ctx.ellipse(380, 300, 110, 60, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Whiteboard
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(340, 100, 80, 50);
+      ctx.fillStyle = "#38bdf8"; ctx.fillRect(352, 125, 10, 20);
+      ctx.fillStyle = "#f59e0b"; ctx.fillRect(368, 115, 10, 30);
+      ctx.fillStyle = "#10b981"; ctx.fillRect(384, 120, 10, 25);
+
+      // Move & Draw Bot Avatars
+      agents.forEach(bot => {
+        if (Math.hypot(bot.tx - bot.x, bot.ty - bot.y) < 3) {
+          bot.tx = 220 + Math.random() * 320;
+          bot.ty = 230 + Math.random() * 140;
+        }
+        bot.x += (bot.tx - bot.x) * 0.01;
+        bot.y += (bot.ty - bot.y) * 0.01;
+
+        // Bot Body
+        ctx.fillStyle = bot.color;
+        ctx.beginPath();
+        ctx.arc(bot.x, bot.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute Eyes
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(bot.x - 6, bot.y - 5, 4, 8);
+        ctx.fillRect(bot.x + 2, bot.y - 5, 4, 8);
+
+        // Floating Name Tag
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(bot.x - 48, bot.y + 22, 96, 18);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 9px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(bot.name, bot.x, bot.y + 34);
+      });
+
+      requestAnimationFrame(drawOffice);
+    }
+
+    renderBriefing();
+    drawOffice();
+  </script>
+</body>
+</html>
