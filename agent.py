@@ -1,5 +1,8 @@
+import json
 import os
+import re
 import urllib.parse
+from datetime import datetime, timezone, timedelta
 import requests
 from google import genai
 
@@ -22,7 +25,20 @@ response = client.models.generate_content(
     contents=prompt,
 )
 
-# 3. Build the Resend API URL cleanly and send the email
+# 3. Extract the Project Name and update status.json for the Virtual Office
+match = re.search(r"Project Name:\**\s*\*?([^\n\*]+)", response.text)
+project_title = match.group(1).strip() if match else "New Daily Robotics Build"
+
+ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+status_data = {
+    "project_title": project_title,
+    "updated_at": ist_now.strftime("%d %b %Y, %I:%M %p IST")
+}
+
+with open("status.json", "w", encoding="utf-8") as f:
+    json.dump(status_data, f, indent=2)
+
+# 4. Build the Resend API URL cleanly and send the email
 host = ".".join(["api", "resend", "com"])
 resend_url = urllib.parse.urlunparse(("https", host, "/emails", "", "", ""))
 
@@ -41,3 +57,4 @@ res = requests.post(
 )
 
 print("Email status:", res.status_code, res.text)
+print("Virtual office status updated:", status_data)
