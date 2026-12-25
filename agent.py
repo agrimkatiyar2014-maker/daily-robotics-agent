@@ -33,7 +33,7 @@ res = requests.post(
         "Content-Type": "application/json",
     },
     json={
-        "from": "Robotics Agent <onboarding@resend.dev>",
+        "from": "Robotic Agent <onboarding@resend.dev>",
         "to": [os.environ["MY_GMAIL"]],
         "subject": "🤖 Your Daily Robotics Project Idea",
         "text": response.text,
