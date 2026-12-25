@@ -5,6 +5,9 @@ on:
     - cron: '30 2 * * *' # Runs daily at 8:00 AM IST
   workflow_dispatch:      # Lets you test it manually anytime
 
+permissions:
+  contents: write
+
 jobs:
   run-agent:
     runs-on: ubuntu-latest
@@ -19,3 +22,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           MY_GMAIL: ${{ secrets.MY_GMAIL }}
+      - name: Update Virtual Office Status
+        run: |
+          git config user.name "Robotic Agent"
+          git config user.email "agent@github.com"
+          git add status.json
+          git diff --staged --quiet || git commit -m "Update virtual office with today's project"
+          git push
