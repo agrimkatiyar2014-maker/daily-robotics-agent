@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '30 2 * * *' # Runs daily at 8:00 AM IST
   workflow_dispatch:      # Lets you test it manually anytime
+  repository_dispatch:
+    types: [gmail-reply]  # Triggered automatically when you reply in Gmail
 
 permissions:
   contents: write
@@ -22,7 +24,11 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           MY_GMAIL: ${{ secrets.MY_GMAIL }}
+          USER_QUESTION: ${{ github.event.client_payload.question }}
+          THREAD_CONTEXT: ${{ github.event.client_payload.context }}
+          REPLY_SUBJECT: ${{ github.event.client_payload.subject }}
       - name: Update Virtual Office Status
+        if: github.event_name != 'repository_dispatch'
         run: |
           git config user.name "Robotic Agent"
           git config user.email "agent@github.com"
