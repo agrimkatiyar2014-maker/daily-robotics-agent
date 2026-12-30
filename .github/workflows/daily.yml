@@ -2,42 +2,38 @@ name: Daily Robotics Architect Agent
 
 on:
   schedule:
-    - cron: '30 2 * * *' # Runs daily at 8:00 AM IST (2:30 AM UTC)
+    - cron: '30 2 * * *' # Runs daily at 8:00 AM IST
+  workflow_dispatch:      # Manual test button
   repository_dispatch:
-    types: [gmail-reply]
-  workflow_dispatch:
+    types: [gmail-reply]  # Triggered when you reply in Gmail
 
 permissions:
-  contents: write # Allows saving history.json back to your repo
+  contents: write
 
 jobs:
   design-and-reply:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
       - name: Install dependencies
-        run: pip install requests
-
+        run: pip install google-genai requests
       - name: Run Robotics Architect Agent
-        env:
-          LLM_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          USER_QUESTION: ${{ github.event.client_payload.question }}
-          USER_CONTEXT: ${{ github.event.client_payload.context }}
         run: python agent.py
-
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MY_GMAIL: ${{ secrets.MY_GMAIL }}
+          USER_QUESTION: ${{ github.event.client_payload.question }}
+          THREAD_CONTEXT: ${{ github.event.client_payload.context }}
+          REPLY_SUBJECT: ${{ github.event.client_payload.subject }}
       - name: Save Project Memory (history.json)
         if: github.event_name != 'repository_dispatch'
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "Robotics Architect Bot"
-          git add history.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Log newly invented robotics project" && git push)
+          git config user.name "Robotic Agent"
+          git config user.email "agent@github.com"
+          git add history.json status.json
+          git diff --staged --quiet || git commit -m "Update project memory and virtual office"
+          git push
