@@ -3,7 +3,7 @@ name: Daily Robotics Architect Agent
 on:
   schedule:
     - cron: '30 2 * * *' # Runs daily at 8:00 AM IST
-  workflow_dispatch:      # Manual test button
+  workflow_dispatch:      # Lets you test it manually anytime
   repository_dispatch:
     types: [gmail-reply]  # Triggered when you reply in Gmail
 
@@ -24,6 +24,7 @@ jobs:
         run: python agent.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           MY_GMAIL: ${{ secrets.MY_GMAIL }}
           USER_QUESTION: ${{ github.event.client_payload.question }}
